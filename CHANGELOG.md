@@ -6,6 +6,12 @@ All notable changes to the PPE Compliance Monitor. Dates are IST.
 
 Readiness work for the 30-45 camera plant roll-out: capacity, security, UI and acceptance testing.
 
+### Camera problem wording (Nov 2026)
+- **Fixed:** cameras that were unreachable (`No route to host`) were shown as "The camera rejected the sign-in".
+  The server's generic hint ends in the word "credentials", and the matcher read that as a login failure. The hint is
+  now ignored, and network failures get their own explanations ("This server can't reach the camera's network",
+  "The camera refused the connection").
+
 ### Faster result reading (Nov 2026)
 - **Changed (same results):** `YoloDetector.predict` reads the boxes of a whole model call with one device-to-host
   transfer instead of three per image. A batch of cameras with their person tiles and crops is well over a hundred

@@ -30,7 +30,9 @@ export interface Problem {
 
 /** Match the server's wording of a connection problem. `null` = not recognised: show the server's text as it is. */
 export function explainMessage(message: string | undefined | null): Problem | null {
-  const m = (message ?? "").toLowerCase();
+  // the server appends a generic hint "(check the address, port, path and credentials, ...)" to every connection
+  // failure; it names credentials whatever the real cause is, so it must not be matched on
+  const m = (message ?? "").toLowerCase().replace(/\(check the address[^)]*\)/g, "");
   if (!m) return null;
   if (m.includes("can't be decrypted") || m.includes("cannot be decrypted"))
     return {
@@ -40,7 +42,11 @@ export function explainMessage(message: string | undefined | null): Problem | nu
     };
   if (m.includes("secret_key") || m.includes("ppe_secret"))
     return { title: "The server has no secret key to store passwords with", fix: "Set PPE_SECRET_KEY in the .env file and restart the server. Then enter the camera password again." };
-  if (m.includes("401") || m.includes("unauthor") || m.includes("authentication") || m.includes("sign-in") || m.includes("login") || m.includes("credentials") || m.includes("forbidden"))
+  if (m.includes("no route to host") || m.includes("network is unreachable") || m.includes("host is unreachable"))
+    return { title: "This server can't reach the camera's network", fix: "The network itself is the problem, not the login. Check the cable and switch between this server and the cameras, that the server is on the same network as 192.168.x.x, and that the camera is switched on. From the server run: ping <camera address>.", tab: "source" };
+  if (m.includes("connection refused"))
+    return { title: "The camera refused the connection", fix: "The address answers but nothing accepts connections on that port. Check the port (554 for RTSP; rtsps may use a different one) and that the camera's RTSP service is enabled.", tab: "source" };
+  if (m.includes("401") || m.includes("unauthor") || m.includes("authentication") || m.includes("sign-in") || m.includes("login") || m.includes("forbidden"))
     return { title: "The camera rejected the sign-in", fix: "Check the username and password. Some cameras also limit how many people can watch at once or only allow certain addresses.", tab: "source" };
   if (m.includes("refused or not found"))
     return { title: "The camera did not answer", fix: "Check the IP address and port (554 for RTSP), that the camera is switched on, and that this server can reach the camera's network.", tab: "source" };
